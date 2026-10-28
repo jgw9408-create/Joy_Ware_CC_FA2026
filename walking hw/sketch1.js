@@ -3,7 +3,7 @@ let flowers = []
 let paintBrush
 
 function setup() {
-    createCanvas(windowWidth, windowHeight, WEBGL)
+    createCanvas(600, 600, WEBGL)
     angleMode(DEGREES)
 
     flowerBuf = createGraphics(600, 400)

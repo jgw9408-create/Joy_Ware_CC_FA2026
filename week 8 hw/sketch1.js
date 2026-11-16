@@ -1,41 +1,41 @@
 
-// let vid
-// async function setup() {
-//   createCanvas(windowWidth, windowHeight);
-//   vid = await createVideo('clip.mov')  
+let video
+async function setup() {
+  createCanvas(windowWidth, windowHeight);
+  video = await createVideo('clip.mov')  
 
-//   print('loaded')
-//   vid.loop()
-//    vid.volume(0)
-// }
+  print('loaded')
+  video.loop()
+   video.volume(0)
+}
 
-// function draw() {
+function draw() {
 
-//   image(vid,0,0)
+  image(video,0,0)
   
-// }
+}
 
 
 
-// let vid
-// let vidDuration
+let vid
+let vidDuration
 
-// function preload(){
+function preload(){
 
-//   vid = createVideo('clip.mov')  
-// }
+  vid = createVideo('clip.mov')  
+}
 
-// function setup() {
-//   createCanvas(windowWidth, windowHeight,WEBGL);
+function setup() {
+  createCanvas(windowWidth, windowHeight,WEBGL);
   
 
-//   imageMode(CENTER)
+  imageMode(CENTER)
 
-//   // vid.loop()
-//   vid.volume(0)
-//   vid.hide()
-//   vid.loop()
-// }
+  // vid.loop()
+  vid.volume(0)
+  vid.hide()
+  vid.loop()
+}
 
 
 

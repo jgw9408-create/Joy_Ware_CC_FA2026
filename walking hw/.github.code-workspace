@@ -1,0 +1,37 @@
+{
+	"folders": [
+		{
+			"path": "../.github"
+		},
+		{
+			"path": "."
+		},
+		{
+			"path": "../week 2 hw"
+		},
+		{
+			"path": "../week 3 hw"
+		},
+		{
+			"path": "../week 4 hw"
+		},
+		{
+			"path": "../week 5 hw"
+		},
+		{
+			"path": "../week 6 hw"
+		},
+		{
+			"path": "../week 8 hw"
+		},
+		{
+			"path": "../week k7 hw"
+		},
+		{
+			"path": "../week7 projection map"
+		}
+	],
+	"settings": {
+		"liveServer.settings.multiRootWorkspaceName": "walking hw"
+	}
+}

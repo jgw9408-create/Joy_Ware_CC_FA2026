@@ -87,7 +87,7 @@ function draw(){
 
 
             rotate(
-                movement * 15 * d
+                movement * 20 * d
             )
 
 

@@ -1,18 +1,12 @@
 let pMapper;
 
 let quadMap, quadMap2, quadMap3;
-let quadMap4, quadMap5, quadMap6, quadMap7;
+let quadMap4, quadMap5, quadMap6;
 
 // Scene buffers
 let crtBuffer;
 let memoryBuffer;
 let radioBuffer;
-let boothBuffer;
-
-// Girlzz World booth
-let boothFrame;
-let boothVisible = true;
-let boothReady = false;
 
 // QR code
 let qrCode;
@@ -82,48 +76,6 @@ async function safeImage(filename) {
 
 
 // -------------------------------------
-// GIRLZZ WORLD WINDOW
-// -------------------------------------
-
-function createBoothWindow() {
-
-  boothFrame = document.createElement("iframe");
-
-  boothFrame.src = "girlzz-world.html";
-
-  boothFrame.title = "Girlzz World Photo Booth";
-
-  boothFrame.allow = "camera; microphone";
-
-  boothFrame.style.position = "fixed";
-  boothFrame.style.top = "15px";
-  boothFrame.style.right = "15px";
-
-  boothFrame.style.width = "850px";
-  boothFrame.style.height = "720px";
-
-  boothFrame.style.maxWidth = "95vw";
-  boothFrame.style.maxHeight = "90vh";
-
-  boothFrame.style.border = "2px solid #6b1a45";
-  boothFrame.style.background = "#f8d7e6";
-
-  boothFrame.style.zIndex = "1000";
-  boothFrame.style.boxShadow = "8px 8px 0 rgba(107,26,69,0.25)";
-
-  boothFrame.style.display = "block";
-
-  document.body.appendChild(boothFrame);
-
-  boothFrame.addEventListener("load", function() {
-    boothReady = true;
-    console.log("Girlzz World booth connected.");
-  });
-
-}
-
-
-// -------------------------------------
 // SETUP
 // -------------------------------------
 
@@ -137,7 +89,7 @@ async function setup() {
   // Initialize projection mapper
   pMapper = createProjectionMapper(this);
 
-  // Seven projection surfaces
+  // Six projection surfaces
   quadMap = pMapper.createQuadMap(600, 600, 20, 20);
   quadMap2 = pMapper.createQuadMap(600, 400, 20, 20);
   quadMap3 = pMapper.createQuadMap(600, 400, 20, 20);
@@ -145,19 +97,14 @@ async function setup() {
   quadMap5 = pMapper.createQuadMap(600, 400, 20, 20);
   quadMap6 = pMapper.createQuadMap(450, 338, 20, 20);
 
-  // New seventh surface for Girlzz World
-  quadMap7 = pMapper.createQuadMap(600, 400, 20, 20);
-
   // Create graphics buffers
   crtBuffer = createGraphics(600, 600);
   memoryBuffer = createGraphics(600, 400);
   radioBuffer = createGraphics(600, 400);
-  boothBuffer = createGraphics(600, 400);
 
   crtBuffer.pixelDensity(1);
   memoryBuffer.pixelDensity(1);
   radioBuffer.pixelDensity(1);
-  boothBuffer.pixelDensity(1);
 
   // Load scenery images
   [
@@ -211,9 +158,6 @@ async function setup() {
 
   }
 
-  // Create the separate Girlzz World window
-  createBoothWindow();
-
   console.log("Nostalgia Time Capsule loaded.");
 
 }
@@ -231,9 +175,6 @@ function draw() {
   drawMemoryScene(memoryBuffer);
   drawRadioCarScene(radioBuffer);
 
-  // Capture the photo booth canvas
-  drawBoothScene(boothBuffer);
-
   // Surface 1: CRT QR code
   quadMap.displayTexture(crtBuffer);
 
@@ -245,9 +186,6 @@ function draw() {
   // Surfaces 5 and 6: radio/car scene
   quadMap5.displayTexture(radioBuffer);
   quadMap6.displayTexture(radioBuffer);
-
-  // Surface 7: Girlzz World photo booth
-  quadMap7.displayTexture(boothBuffer);
 
 }
 
@@ -437,6 +375,7 @@ function drawMemoryGlitch(pg) {
 
   pg.background(random(180, 255));
 
+  // Horizontal distortion
   for (let i = 0; i < 30; i++) {
 
     let y = random(pg.height);
@@ -454,6 +393,7 @@ function drawMemoryGlitch(pg) {
 
   }
 
+  // Signal blocks
   for (let i = 0; i < 45; i++) {
 
     pg.fill(
@@ -662,6 +602,7 @@ function drawRadioCarScene(pg) {
 
 function drawCarWindows(pg) {
 
+  // Windshield
   drawPhotoWindow(
     pg,
     rightWindowImg,
@@ -669,6 +610,7 @@ function drawCarWindows(pg) {
     sceneryOffset * 0.3
   );
 
+  // Left window
   drawPhotoWindow(
     pg,
     leftWindowImg,
@@ -676,6 +618,7 @@ function drawCarWindows(pg) {
     sceneryOffset * 0.8
   );
 
+  // Right window
   drawPhotoWindow(
     pg,
     windshieldImg,
@@ -745,77 +688,6 @@ function drawPhotoWindow(pg, img, x, y, w, h, drift) {
 
 
 // =====================================
-// SCENE 4: GIRLZZ WORLD
-// =====================================
-
-function drawBoothScene(pg) {
-
-  pg.background(248, 215, 230);
-
-  // Keep the booth projection alive even if its window is hidden
-  if (!boothReady || !boothFrame) {
-
-    pg.fill(107, 26, 69);
-    pg.textAlign(CENTER, CENTER);
-    pg.textFont("monospace");
-    pg.textSize(20);
-    pg.text("GIRLZZ WORLD", 300, 175);
-
-    pg.textSize(12);
-    pg.text("WAITING FOR PHOTO BOOTH...", 300, 215);
-
-    return;
-
-  }
-
-  try {
-
-    let boothDocument = boothFrame.contentDocument;
-
-    if (!boothDocument) return;
-
-    let boothCanvas = boothDocument.querySelector(
-      "#canvas-holder canvas"
-    );
-
-    if (!boothCanvas) return;
-
-    let sourceW = boothCanvas.width;
-    let sourceH = boothCanvas.height;
-
-    if (sourceW === 0 || sourceH === 0) return;
-
-    // Fit the complete booth canvas into the projection buffer
-    let scaleFactor = min(
-      pg.width / sourceW,
-      pg.height / sourceH
-    );
-
-    let displayW = sourceW * scaleFactor;
-    let displayH = sourceH * scaleFactor;
-
-    let x = (pg.width - displayW) / 2;
-    let y = (pg.height - displayH) / 2;
-
-    pg.drawingContext.drawImage(
-      boothCanvas,
-      x,
-      y,
-      displayW,
-      displayH
-    );
-
-  } catch (error) {
-
-    // This can happen briefly while the iframe is loading
-    console.log("Waiting for Girlzz World canvas.");
-
-  }
-
-}
-
-
-// =====================================
 // RADIO VIDEO CONTROLS
 // =====================================
 
@@ -861,7 +733,10 @@ function mousePressed() {
   memoryStarted = millis();
   radioStarted = millis();
 
+  // Start first memory video
   playMemoryVideo();
+
+  // Start first radio video
   playRadioVideo();
 
 }
@@ -891,18 +766,6 @@ function keyPressed() {
   // Fullscreen
   if (key === "f" || key === "F") {
     fullscreen(!fullscreen());
-  }
-
-  // Toggle Girlzz World window
-  if (key === "b" || key === "B") {
-
-    boothVisible = !boothVisible;
-
-    if (boothFrame) {
-      boothFrame.style.display =
-        boothVisible ? "block" : "none";
-    }
-
   }
 
   // Manually switch radio station

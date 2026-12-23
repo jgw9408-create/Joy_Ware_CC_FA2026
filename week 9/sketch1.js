@@ -1,489 +1,673 @@
 
-let tomJoyner, rickeySmiley, russParr, breakfastClub
-let radioStatic, carAmbience
+let tomJoyner, rickeySmiley, russParr, breakfastClub;
+let carAmbience;
 
-let stations = []
+let stations = [];
 let stationNames = [
-  "Tom Joyner Morning Show",
-  "Rickey Smiley Morning Show",
-  "Russ Parr Morning Show",
-  "The Breakfast Club"
-]
+  "TOM JOYNER",
+  "RICKEY SMILEY",
+  "RUSS PARR",
+  "THE BREAKFAST CLUB'"
+];
 
-let currentStation = 0
-let onOff = 0
+let frequencies = ["100.3 FM", "92.3 FM", "102.3 FM", "105.1 FM"];
 
-// Visual animation
-let sceneryOffset = 0
-let radioPulse = 0
-let handTap = 0
+let currentStation = 2;
+let radioOn = false;
 
-function preload() {
-  radioStatic = loadSound('audio/radio_static.wav')
-  carAmbience = loadSound('audio/car_ambience.wav')
-}
+let sceneryOffset = 0;
+let roadOffset = 0;
+let sceneScale = 1;
+
 
 function setup() {
-  createCanvas(windowWidth, windowHeight)
+  createCanvas(windowWidth, windowHeight);
 
-  // Radio clips
-  tomJoyner = createVideo('audio/tom_joyner.mp4')
-  rickeySmiley = createVideo('audio/rickey_smiley.mp4')
-  russParr = createVideo('audio/russ_parr.mp4')
-  breakfastClub = createVideo('audio/breakfast_club.mp4')
+  // Create hidden audio-only radio sources.
+  // The MP4 imagery will never be displayed in the sketch.
 
-  // Hide the video images, keep their audio
-  tomJoyner.hide()
-  rickeySmiley.hide()
-  russParr.hide()
-  breakfastClub.hide()
+  tomJoyner = createVideo("audio/tom_joyner.mp4");
+  rickeySmiley = createVideo("audio/rickey_smiley.mp4");
+  russParr = createVideo("audio/russ_parr.mp4");
+  breakfastClub = createVideo("audio/breakfast_club.mp4");
 
   stations = [
     tomJoyner,
     rickeySmiley,
     russParr,
     breakfastClub
-  ]
+  ];
 
-  // Let each radio clip repeat
-  for (let i = 0; i < stations.length; i++) {
-    stations[i].elt.loop = true
+  for (let station of stations) {
+    station.hide();
+    station.volume(0);
+    station.elt.loop = true;
   }
+
+  textFont("monospace");
 }
 
 function draw() {
-  background(226, 211, 177)
+  background(28, 26, 24);
 
-  // Fit the scene inside the canvas
-  let sceneScale = min(width / 900, height / 600)
+  sceneScale = min(width / 900, height / 600);
 
-  push()
+  push();
 
   translate(
     (width - 900 * sceneScale) / 2,
     (height - 600 * sceneScale) / 2
-  )
+  );
 
-  scale(sceneScale)
+  scale(sceneScale);
 
-  // Morning sky
-  background(230, 215, 179)
+  drawWindowScene();
+  drawSideMirrors();
+  drawCarInterior();
+  drawDriver();
+  drawSteeringWheel();
+  drawPassengerSeat();
+  drawBackpack();
+  drawRadio();
+  drawBreakfast();
+  drawRadioInterface();
+  drawFilmGrain();
 
-  // Sunlight
-  noStroke()
-  fill(255, 238, 180, 90)
-  ellipse(690, 105, 260, 260)
-
-  fill(255, 244, 208, 90)
-  triangle(
-    690, 105,
-    390, 470,
-    900, 470
-  )
-
-  // Neighborhood moving outside
-  drawScenery()
-
-  // Window frame
-  noFill()
-  stroke(62, 48, 39)
-  strokeWeight(28)
-  rect(30, 35, 840, 390, 35)
-
-  // Windshield divider
-  strokeWeight(16)
-  line(450, 40, 450, 420)
-
-  // Dashboard
-  noStroke()
-  fill(64, 49, 42)
-  rect(0, 405, 900, 195)
-
-  // Soft light on dashboard
-  fill(142, 102, 68, 100)
-  rect(0, 405, 900, 30)
-
-  // Interior details
-  drawSeats()
-  drawDriver()
-  drawSteeringWheel()
-  drawRadio()
-  drawBackpack()
-
-  // Foreground edge of car
-  noStroke()
-  fill(38, 31, 29)
-  rect(0, 570, 900, 30)
-
-  pop()
-
-  // Radio information
-  fill(255, 239, 204)
-  noStroke()
-  textAlign(LEFT)
-  textSize(14)
-
-  text("BACKSEAT RADIO", 25, 28)
-  text("Station: " + stationNames[currentStation], 25, 50)
-
-  if (onOff == 0) {
-    text("Click to listen", 25, 72)
-  } else {
-    text("Playing", 25, 72)
-  }
-
-  text("Press 1–4 to change stations", 25, 94)
+  pop();
 }
 
-// Outside scenery
-function drawScenery() {
-  sceneryOffset += 1.2
 
-  if (sceneryOffset > 300) {
-    sceneryOffset = 0
+function drawWindowScene() {
+  drawingContext.save();
+  drawingContext.beginPath();
+  drawingContext.rect(140, 55, 620, 285);
+  drawingContext.clip();
+
+  noStroke();
+  fill(177, 190, 183);
+  rect(140, 55, 620, 285);
+
+  // morning sunlight
+  fill(255, 232, 166, 75);
+  ellipse(650, 110, 190, 190);
+
+  fill(255, 239, 190, 45);
+  ellipse(650, 110, 260, 260);
+
+  // clouds stay higher in the windshield
+  drawCloud(270, 105);
+  drawCloud(510, 75);
+
+  // vertical movement of the neighborhood
+  sceneryOffset += 2.2;
+
+  push();
+  translate(0, sceneryOffset % 145);
+
+  for (let y = -290; y < 650; y += 145) {
+    drawDistantHousesRow(y);
+    drawHouseRow(y + 75);
+    drawTreeRow(y + 35);
+    // drawTelephonePoleRow(y + 20);
   }
 
-  // Sky through windows
-  noStroke()
-  fill(188, 211, 214)
-  rect(45, 50, 810, 350)
+  pop();
 
-  // Distant neighborhood
-  fill(164, 174, 158)
-  rect(45, 270, 810, 130)
+  // road moves vertically toward the viewer
+  drawRoad();
 
-  // Houses in the distance
-  for (let x = -100; x < 1000; x += 190) {
-    let houseX = x - sceneryOffset * 0.35
+  drawingContext.restore();
 
-    fill(194, 179, 151)
-    rect(houseX, 215, 130, 100)
+  // windshield frame
+  noFill();
+  stroke(49, 35, 29);
+  strokeWeight(25);
+  rect(125, 30, 650, 330, 42);
 
-    fill(111, 91, 77)
+
+
+  // reflections
+  noStroke();
+  fill(255, 244, 200, 35);
+  triangle(500, 40, 700, 40, 790, 330);
+
+  fill(255, 244, 200, 20);
+  triangle(520, 45, 640, 45, 790, 350);
+}
+
+function drawCloud(x, y) {
+  noStroke();
+  fill(245, 238, 215, 110);
+
+  ellipse(x, y, 75, 35);
+  ellipse(x + 35, y - 10, 65, 40);
+  ellipse(x + 65, y, 75, 35);
+}
+
+function drawDistantHousesRow(y) {
+  for (let x = 120; x < 780; x += 180) {
+    noStroke();
+
+    fill(111, 91, 75);
     triangle(
-      houseX - 15, 215,
-      houseX + 65, 155,
-      houseX + 145, 215
-    )
+      x, y + 20,
+      x + 75, y - 30,
+      x + 150, y + 20
+    );
 
-    // Windows
-    fill(112, 137, 142)
-    rect(houseX + 20, 245, 25, 30)
-    rect(houseX + 80, 245, 25, 30)
-  }
+    fill(201, 190, 155);
+    rect(x + 10, y + 20, 130, 85);
 
-  // Trees
-  for (let x = -100; x < 1000; x += 150) {
-    let treeX = x - sceneryOffset * 0.8
-
-    fill(102, 91, 67)
-    rect(treeX + 35, 250, 18, 100)
-
-    fill(105, 135, 101)
-    ellipse(treeX + 45, 235, 90, 105)
-    ellipse(treeX + 15, 255, 65, 70)
-    ellipse(treeX + 70, 260, 65, 75)
-  }
-
-  // Telephone poles and wires
-  for (let x = -100; x < 1000; x += 260) {
-    let poleX = x - sceneryOffset
-
-    stroke(91, 75, 61)
-    strokeWeight(7)
-    line(poleX, 100, poleX, 400)
-
-    strokeWeight(5)
-    line(poleX - 35, 130, poleX + 35, 130)
-
-    stroke(77, 72, 65, 150)
-    strokeWeight(2)
-    line(poleX - 130, 145, poleX + 130, 145)
-  }
-
-  // Passing cars
-  drawPassingCar(
-    160 - sceneryOffset * 1.4,
-    345,
-    0.8
-  )
-
-  drawPassingCar(
-    700 - sceneryOffset * 1.1,
-    325,
-    0.6
-  )
-
-  // Road
-  noStroke()
-  fill(104, 100, 91)
-  rect(45, 350, 810, 50)
-
-  // Road markings
-  fill(231, 218, 177)
-
-  for (let x = -100; x < 1000; x += 130) {
-    rect(x - sceneryOffset * 1.5, 372, 55, 5)
+    fill(113, 145, 151);
+    rect(x + 28, y + 45, 24, 30);
+    rect(x + 95, y + 45, 24, 30);
   }
 }
 
-// Passing cars
-function drawPassingCar(x, y, s) {
-  push()
-
-  translate(x, y)
-  scale(s)
-
-  noStroke()
-
-  fill(119, 91, 76)
-  rect(-45, -25, 100, 35, 12)
-
-  fill(74, 83, 84)
-  quad(
-    -25, -25,
-    -5, -50,
-    30, -50,
-    45, -25
-  )
-
-  fill(45, 48, 49)
-  ellipse(-25, 10, 25, 25)
-  ellipse(35, 10, 25, 25)
-
-  fill(190, 188, 171)
-  ellipse(-25, 10, 12, 12)
-  ellipse(35, 10, 12, 12)
-
-  pop()
+function drawHouseRow(y) {
+  for (let x = 150; x < 780; x += 190) {
+    drawHouse(x, y);
+  }
 }
 
-// Front seats
-function drawSeats() {
-  noStroke()
+function drawHouse(x, y) {
+  noStroke();
 
-  // Driver's seat
-  fill(48, 39, 35)
-  rect(85, 300, 190, 280, 45)
+  fill(105, 82, 66);
+  triangle(
+    x, y,
+    x + 40, y - 32,
+    x + 80, y
+  );
 
-  fill(67, 54, 47)
-  rect(105, 280, 150, 230, 40)
+  fill(190, 177, 145);
+  rect(x + 5, y, 70, 65);
 
-  // Passenger seat
-  fill(48, 39, 35)
-  rect(625, 300, 190, 280, 45)
-
-  fill(67, 54, 47)
-  rect(645, 280, 150, 230, 40)
-
-  // Seat highlights
-  fill(91, 73, 60, 100)
-  rect(120, 310, 20, 190, 10)
-  rect(660, 310, 20, 190, 10)
+  fill(111, 150, 157);
+  rect(x + 18, y + 17, 17, 22);
+  rect(x + 48, y + 17, 17, 22);
 }
 
-// Driver silhouette
+function drawTreeRow(y) {
+  for (let x = 160; x < 780; x += 155) {
+    drawTree(x, y);
+  }
+}
+
+function drawTree(x, y) {
+  noStroke();
+
+  fill(94, 76, 52);
+  rect(x - 7, y + 25, 14, 105);
+
+  fill(76, 117, 83);
+  ellipse(x, y, 75, 85);
+
+  fill(112, 145, 99, 130);
+  ellipse(x - 12, y - 12, 35, 40);
+}
+
+function drawTelephonePoleRow(y) {
+  for (let x = 180; x < 780; x += 200) {
+    drawTelephonePole(x, y);
+  }
+}
+
+function drawTelephonePole(x, y) {
+  stroke(104, 79, 57);
+  strokeWeight(5);
+
+  line(x, y, x, y + 185);
+  line(x - 27, y + 25, x + 27, y + 25);
+
+  strokeWeight(2);
+  line(x, y + 25, x, y + 185);
+}
+
+function drawRoad() {
+  noStroke();
+
+  // perspective road
+  fill(82, 91, 85);
+  beginShape();
+  vertex(390, 275);
+  vertex(510, 275);
+  vertex(795, 390);
+  vertex(105, 390);
+  endShape(CLOSE);
+
+  // road edges
+  stroke(232, 213, 164);
+  strokeWeight(3);
+  line(390, 275, 105, 390);
+  line(510, 275, 795, 390);
+
+  // lane markings move down the windshield
+  roadOffset += 4;
+
+  for (let i = 0; i < 7; i++) {
+    let y = 275 + ((i * 22 + roadOffset) % 115);
+    let progress = (y - 275) / 115;
+
+    let lineWidth = lerp(3, 12, progress);
+    let lineHeight = lerp(5, 17, progress);
+
+    stroke(246, 225, 171);
+    strokeWeight(lineWidth);
+
+    line(
+      450,
+      y,
+      450,
+      y + lineHeight
+    );
+  }
+}
+
+function drawSideMirrors() {
+  // driver side mirror
+  push();
+  translate(135, 275);
+
+  stroke(48, 35, 29);
+  strokeWeight(8);
+  line(0, 0, -18, 15);
+
+  noStroke();
+  fill(48, 35, 30);
+  rect(-48, -15, 48, 34, 12);
+
+  fill(115, 139, 137);
+  rect(-43, -10, 38, 24, 8);
+
+  fill(210, 218, 197, 90);
+  rect(-38, -7, 13, 4, 2);
+  pop();
+
+  // passenger side mirror
+  push();
+  translate(765, 275);
+
+  stroke(48, 35, 29);
+  strokeWeight(8);
+  line(0, 0, 18, 15);
+
+  noStroke();
+  fill(48, 35, 30);
+  rect(0, -15, 48, 34, 12);
+
+  fill(115, 139, 137);
+  rect(5, -10, 38, 24, 8);
+
+  fill(210, 218, 197, 90);
+  rect(10, -7, 13, 4, 2);
+  pop();
+}
+
+function drawCarInterior() {
+  noStroke();
+
+  fill(53, 39, 32);
+  rect(105, 360, 690, 240);
+
+  fill(82, 59, 44);
+  rect(105, 350, 690, 35);
+
+  fill(42, 31, 26);
+  rect(105, 390, 690, 210);
+
+  fill(116, 83, 58, 65);
+  rect(105, 390, 690, 8);
+}
+
 function drawDriver() {
-  push()
+  noStroke();
 
-  // Slight movement, like someone shifting in the seat
-  let headMove = sin(frameCount * 0.025) * 2
+  fill(53, 39, 34);
+  rect(170, 280, 150, 265, 45);
 
-  translate(headMove, 0)
+  fill(80, 57, 45);
+  rect(180, 300, 130, 200, 38);
 
-  noStroke()
+  fill(67, 47, 39);
+  ellipse(245, 405, 175, 210);
 
-  // Shoulders and upper body
-  fill(45, 37, 34)
-  ellipse(185, 365, 175, 180)
+  fill(113, 76, 55);
+  rect(225, 285, 43, 65, 15);
 
-  // Neck
-  rect(160, 260, 45, 75, 15)
+  fill(119, 79, 57);
+  ellipse(245, 260, 100, 115);
 
-  // Head silhouette
-  fill(39, 32, 30)
-  ellipse(180, 230, 105, 125)
+  fill(37, 29, 27);
+  arc(245, 245, 105, 110, PI, TWO_PI);
+  ellipse(205, 240, 35, 75);
+  ellipse(275, 240, 35, 65);
 
-  // Hair shape
-  fill(30, 25, 24)
-  ellipse(180, 205, 115, 95)
-
-  // Profile hint
-  fill(39, 32, 30)
-  ellipse(225, 238, 35, 45)
-
-  // Warm light along the silhouette
-  stroke(174, 129, 82, 120)
-  strokeWeight(3)
-  noFill()
-  arc(180, 230, 110, 125, -HALF_PI, HALF_PI)
-
-  pop()
+  fill(119, 79, 57);
+  push();
+  translate(300, 350);
+  rotate(-0.5 + sin(frameCount * 0.04) * 0.04);
+  rect(0, 0, 95, 28, 15);
+  pop();
 }
 
-// Steering wheel and tapping hand
 function drawSteeringWheel() {
-  // Steering wheel
-  push()
+  push();
+  translate(340, 365);
 
-  translate(300, 390)
+  noFill();
+  stroke(18, 18, 17);
+  strokeWeight(13);
+  ellipse(0, 0, 115, 115);
 
-  noFill()
-  stroke(32, 29, 27)
-  strokeWeight(18)
-  ellipse(0, 0, 130, 130)
+  stroke(90, 67, 48);
+  strokeWeight(7);
+  line(0, 0, -37, -35);
+  line(0, 0, 38, -35);
+  line(0, 0, 0, 52);
 
-  stroke(70, 60, 51)
-  strokeWeight(8)
-  line(0, 0, -45, -45)
-  line(0, 0, 45, -45)
-  line(0, 0, 0, 55)
+  noStroke();
+  fill(30, 27, 24);
+  ellipse(0, 0, 27, 27);
 
-  noStroke()
-  fill(48, 40, 35)
-  ellipse(0, 0, 35, 35)
+  fill(130, 85, 61);
+  ellipse(38, -45 + sin(frameCount * 0.08) * 4, 34, 20);
 
-  pop()
-
-  // Hand gently tapping the wheel
-  handTap = sin(frameCount * 0.12) * 4
-
-  push()
-
-  translate(300, 390 + handTap)
-
-  noStroke()
-  fill(91, 63, 48)
-
-  // Wrist and hand resting on the wheel
-  ellipse(35, -48, 42, 25)
-  ellipse(50, -55, 28, 18)
-
-  // Fingers
-  rect(38, -65, 8, 24, 4)
-  rect(48, -67, 8, 23, 4)
-  rect(58, -63, 8, 20, 4)
-
-  pop()
+  pop();
 }
 
-// Radio
+function drawPassengerSeat() {
+  noStroke();
+
+  fill(48, 35, 30);
+  rect(590, 235, 150, 315, 40);
+
+  fill(73, 52, 43);
+  rect(605, 255, 120, 235, 32);
+
+  fill(89, 65, 52);
+  rect(615, 265, 30, 210, 15);
+}
+
+function drawBackpack() {
+  push();
+  translate(615, 405);
+
+  noStroke();
+
+  fill(73, 48, 37);
+  rect(0, 0, 115, 140, 22);
+
+  fill(112, 75, 52);
+  rect(10, 45, 95, 80, 15);
+
+  fill(135, 91, 63);
+  rect(20, 62, 75, 60, 12);
+
+  stroke(195, 153, 105);
+  strokeWeight(3);
+  line(32, 82, 83, 82);
+
+  noStroke();
+  fill(54, 38, 31);
+  rect(36, -8, 43, 20, 10);
+
+  noFill();
+  stroke(70, 46, 35);
+  strokeWeight(8);
+  arc(10, 75, 45, 120, HALF_PI, PI);
+  arc(105, 75, 45, 120, 0, HALF_PI);
+
+  pop();
+}
+
 function drawRadio() {
-  noStroke()
+  push();
 
-  // Radio casing
-  fill(39, 35, 32)
-  rect(310, 435, 280, 105, 12)
+  noStroke();
+  fill(22, 22, 19);
+  rect(285, 455, 220, 100, 14);
 
-  // Radio screen
-  fill(180, 164, 119)
-  rect(340, 455, 150, 40, 5)
+  stroke(133, 116, 84);
+  strokeWeight(2);
+  noFill();
+  rect(285, 455, 220, 100, 14);
 
-  // Station display
-  fill(49, 43, 35)
-  textAlign(CENTER, CENTER)
-  textSize(15)
-  text("MORNING RADIO", 415, 475)
+  // radio screen
+  noStroke();
+  fill(157, 183, 135);
+  rect(305, 475, 125, 42, 4);
 
-  // Radio buttons
-  fill(126, 112, 91)
+  noFill();
+  stroke(49, 60, 43);
+  strokeWeight(2);
+  rect(305, 475, 125, 42, 4);
+
+  // station name fitted inside screen
+  noStroke();
+  fill(38, 49, 33);
+  textAlign(CENTER, CENTER);
+
+  let stationLabel = stationNames[currentStation];
+  let labelSize = 11;
+
+  textSize(labelSize);
+
+  while (textWidth(stationLabel) > 112 && labelSize > 6) {
+    labelSize--;
+    textSize(labelSize);
+  }
+
+  text(stationLabel, 367.5, 489);
+
+  textSize(10);
+  text(frequencies[currentStation], 367.5, 504);
+
+  // speaker
+  noFill();
+  stroke(116, 108, 81);
+  strokeWeight(2);
+
+  ellipse(467, 505, 65, 65);
+  ellipse(467, 505, 45, 45);
+  ellipse(467, 505, 25, 25);
+
+  // buttons
+  noStroke();
+  fill(124, 104, 77);
 
   for (let i = 0; i < 5; i++) {
-    rect(345 + i * 27, 510, 18, 12, 3)
+    rect(310 + i * 22, 530, 14, 9, 3);
   }
 
-  // Speaker
-  fill(25, 23, 22)
-  ellipse(535, 485, 65, 65)
+  stroke(185, 150, 87);
+  strokeWeight(2);
+  line(315, 547, 385, 547);
 
-  // Speaker rings
-  noFill()
-  stroke(110, 100, 88)
-  strokeWeight(2)
-  ellipse(535, 485, 48, 48)
-  ellipse(535, 485, 25, 25)
-
-  // Subtle sound pulse
-  radioPulse += 0.08
-
-  let pulseSize = 75 + sin(radioPulse) * 8
-
-  noFill()
-  stroke(222, 184, 111, 100)
-  strokeWeight(2)
-  ellipse(535, 485, pulseSize, pulseSize)
+  pop();
 }
 
-// Backpack beside you
-function drawBackpack() {
-  push()
+function drawBreakfast() {
+  // bacon egg and cheese sandwich
+  push();
+  translate(520, 465);
 
-  translate(735, 505)
+  noStroke();
 
-  noStroke()
+  fill(190, 151, 99);
+  quad(0, 15, 65, 15, 60, 95, 5, 95);
 
-  // Backpack body
-  fill(112, 76, 55)
-  rect(-50, -60, 100, 110, 18)
+  fill(221, 187, 133);
+  quad(0, 15, 65, 15, 60, 32, 5, 32);
 
-  // Front pocket
-  fill(145, 103, 74)
-  rect(-35, -20, 70, 55, 12)
+  fill(235, 222, 190);
+  rect(5, 42, 55, 42, 6);
 
-  // Handle
-  noFill()
-  stroke(80, 55, 42)
-  strokeWeight(8)
-  arc(0, -60, 35, 30, PI, TWO_PI)
+  fill(218, 170, 75);
+  rect(12, 49, 42, 7, 3);
 
-  // Zipper
-  stroke(205, 174, 128)
-  strokeWeight(2)
-  line(-25, -5, 25, -5)
+  fill(116, 83, 53);
+  rect(12, 57, 42, 8, 3);
 
-  pop()
+  fill(230, 190, 113);
+  rect(12, 66, 42, 7, 3);
+
+  fill(80, 57, 41);
+  textAlign(CENTER, CENTER);
+  textSize(6);
+  text("BACON EGG", 32, 89);
+
+  pop();
+
+  // mccafé orange juice
+  push();
+  translate(600, 465);
+
+  noStroke();
+
+  fill(226, 179, 100, 190);
+  rect(0, 15, 48, 85, 8);
+
+  fill(255, 183, 65);
+  rect(4, 25, 40, 70, 5);
+
+  fill(255, 224, 165, 130);
+  rect(7, 30, 5, 55, 3);
+
+  fill(235, 226, 205);
+  rect(-3, 10, 54, 10, 4);
+
+  fill(191, 177, 148);
+  rect(13, 5, 26, 7, 3);
+
+  stroke(239, 232, 211);
+  strokeWeight(4);
+  line(27, 7, 31, -17);
+
+  noStroke();
+  fill(255, 245, 220);
+  textAlign(CENTER, CENTER);
+  textSize(7);
+  text("McCAFÉ", 24, 58);
+
+  textSize(6);
+  text("ORANGE", 24, 68);
+  text("JUICE", 24, 77);
+
+  pop();
 }
 
-// Play or stop the radio
+function drawRadioInterface() {
+  noStroke();
+  fill(229, 219, 190);
+
+  textAlign(LEFT, TOP);
+  textSize(10);
+  text("BACKSEAT RADIO", 18, 15);
+
+  textSize(8);
+  text("STATION 0" + (currentStation + 1), 18, 32);
+
+  text(
+    radioOn ? "now playing" : "click to start listening",
+    18,
+    47
+  );
+
+  textSize(7);
+  text("1-4 TO CHANGE STATION", 18, 65);
+}
+
+function drawFilmGrain() {
+  noStroke();
+
+  for (let i = 0; i < 45; i++) {
+    fill(255, 255, 255, random(5, 18));
+    rect(random(105, 795), random(0, 600), 1, 1);
+  }
+
+  stroke(20, 20, 20, 20);
+  strokeWeight(1);
+
+  for (let y = 0; y < 600; y += 4) {
+    line(105, y, 795, y);
+  }
+}
+
+
 function mousePressed() {
-  if (stations.length === 0 || !stations[currentStation]) {
-    return
-  }
+  let sceneX = (mouseX - (width - 900 * sceneScale) / 2) / sceneScale;
+  let sceneY = (mouseY - (height - 600 * sceneScale) / 2) / sceneScale;
 
-  if (onOff == 0) {
-    stations[currentStation].play()
-    carAmbience.loop()
-
-    onOff = 1
-  } else {
-    stations[currentStation].stop()
-    carAmbience.stop()
-
-    onOff = 0
+  if (
+    sceneX >= 285 &&
+    sceneX <= 505 &&
+    sceneY >= 455 &&
+    sceneY <= 555
+  ) {
+    toggleRadio();
   }
 }
 
-// Change stations
 function keyPressed() {
-  if (key >= '1' && key <= '4') {
-    // Stop the current station safely
-    if (stations[currentStation]) {
-      stations[currentStation].stop()
+  if (key === " ") {
+    toggleRadio();
+  }
+
+  if (key >= "1" && key <= "4") {
+    changeStation(Number(key) - 1);
+  }
+
+  if (keyCode === RIGHT_ARROW) {
+    changeStation((currentStation + 1) % 4);
+  }
+
+  if (keyCode === LEFT_ARROW) {
+    changeStation((currentStation + 3) % 4);
+  }
+}
+
+function toggleRadio() {
+  userStartAudio();
+
+  radioOn = !radioOn;
+
+  if (radioOn) {
+    stations[currentStation].volume(1);
+    stations[currentStation].loop();
+
+    if (carAmbience && carAmbience.isLoaded()) {
+      carAmbience.setVolume(0.25);
+      carAmbience.loop();
+    }
+  } else {
+    for (let station of stations) {
+      station.pause();
     }
 
-    currentStation = int(key) - 1
-
-    if (onOff == 1 && stations[currentStation]) {
-      if (radioStatic && radioStatic.isLoaded()) {
-        radioStatic.play()
-      }
-
-      stations[currentStation].play()
+    if (carAmbience && carAmbience.isPlaying()) {
+      carAmbience.pause();
     }
   }
 }
 
-// Resize the canvas with the browser
-function windowResized() {
-  resizeCanvas(windowWidth, windowHeight)
+function changeStation(nextStation) {
+  if (nextStation < 0 || nextStation > 3) return;
+
+  currentStation = nextStation;
+
+  if (radioOn) {
+    for (let station of stations) {
+      station.pause();
+      station.volume(0);
+    }
+
+    stations[currentStation].volume(1);
+    stations[currentStation].loop();
+  }
 }
+
+function windowResized() {
+  resizeCanvas(windowWidth, windowHeight);
+}
+
